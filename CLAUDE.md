@@ -79,3 +79,11 @@ Notes for Claude Code sessions working in this Spring Boot and Angular repo.
   and test passwords; it must never be pointed at a reachable host.
 - Vulnerability exceptions go in `osv-scanner.toml` with an expiry date and a reason.
 - Record decisions in `docs/project-memory/07-decisions.md`.
+
+## npm `overrides` in `frontend/package.json`
+
+They pin patched releases of transitive build and test tooling. Drop each one once
+Angular's own dependency ranges include a patched version. `beasties` is overridden
+rather than `domutils`: forcing `domutils` 4 under the old `beasties` breaks
+`ng build`. Do not override `tar` to 8: `pacote` (used by `ng add` and `ng update`)
+fails with `this.dest.on is not a function`, while lint, test and build still pass.
