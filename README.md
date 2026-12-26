@@ -92,6 +92,32 @@ Run the backend locally with a Postgres on `localhost:5432` (database, user
 and password `project_name`, or override `DB_*`). The `dev` profile has a
 development-only JWT secret; production requires `JWT_SECRET`.
 
+## Releasing
+
+After CI has passed for a commit on `main`, push a tag `vX.Y.Z` (or
+`vX.Y.Z-rc.1`) on it. The release builds the backend and frontend images, smoke
+tests them together (`.github/scripts/smoke-test.sh` registers and logs in a
+user through the frontend's proxy), publishes those same images to
+`ghcr.io/<owner>/<repository>-backend` and `-frontend`, and creates a GitHub
+Release with their digests, SBOMs and build provenance. An existing version is
+never overwritten.
+
+The frontend image forwards API calls to `http://backend:8080`, so run the
+backend under the host name `backend`, as `docker-compose.yml` does. The backend
+applies the database migrations when it starts.
+
+The steps are in a shared workflow,
+[release-workflows](https://github.com/yaeouk-rajab/release-workflows), pinned
+to a commit in `.github/workflows/release.yml`. To stop depending on it, copy
+its `container-release.yml` into this repository and point `uses:` at the copy.
+
+The shared workflow signs the images, so verify with it as the signer:
+
+```bash
+gh attestation verify oci://ghcr.io/<owner>/<repository>-backend@<digest> \
+  --repo <owner>/<repository> --signer-repo yaeouk-rajab/release-workflows
+```
+
 ## Before you ship
 
 1. Edit the copyright line in `LICENSE` and the contact in `SECURITY.md`.
