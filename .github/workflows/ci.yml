@@ -137,6 +137,7 @@ jobs:
         with:
           context: backend
           push: false
+          load: true
           tags: project-name-backend:ci
 
       - name: Build frontend image
@@ -144,7 +145,11 @@ jobs:
         with:
           context: frontend
           push: false
+          load: true
           tags: project-name-frontend:ci
+
+      - name: Smoke-test the images together
+        run: .github/scripts/smoke-test.sh project-name-backend:ci project-name-frontend:ci
 
   dependency-review:
     name: Dependency review (PR diff)
